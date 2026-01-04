@@ -1,0 +1,28 @@
+AT001,Buku Tulis,Alat Tulis,50,12000
+AT002,Pensil,Alat Tulis,60,3000
+AT003,Pulpen,Alat Tulis,100,7000
+AT001,Buku Tulis,Alat Tulis,50,12000
+AT002,Pensil,Alat Tulis,60,3000
+AT003,Pulpen,Alat Tulis,100,7000
+AT004,Penghapus,Alat Tulis,40,3000
+AT005,Penggaris,Alat Tulis,60,9000
+SN001,Chitato,Snack,50,12000
+SN002,Taro,Snack,40,8000
+SN003,Qtela,Snack,35,10000
+SN004,Beng-beng,Snack,65,4000
+SN005,Nabati,Snack,55,5000
+MN001,Air Mineral,Minuman,150,4000
+MN002,Teh pucuk,Minuman,70,4000
+MN003,Pocari sweat,Minuman,45,9000
+MN004,Good day,Minuman,50,8000
+MN005,Teh Kotak,Minuman,60,6000
+KB001,Sabun Mandi,Kebersihan,40,18000
+KB002,Shampoo,Kebersihan,60,22000
+KB003,Pepsodent,Kebersihan,40,11000
+KB004,Sabun Wajah,Kebersihan,30,25000
+KB005,Deodorant,Kebersihan,20,21000
+KP001,Beras,KebutuhanPokok,25,60000
+KP002,Minyak Goreng,KebutuhanPokok,40,19000
+KP003,Gula Pasir,KebutuhanPokok,20,16000
+KP004,Telur Ayam,KebutuhanPokok,45,12000
+KP005,Garam,KebutuhanPokok,30,9000

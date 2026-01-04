@@ -1,0 +1,5 @@
+AT001,Buku Tulis,50,10
+KB002,Shampoo,60,8
+SN004,Beng-beng,65,7
+AT002,Pensil,60,6
+SN003,Qtela,35,4

@@ -1,0 +1,6 @@
+admin,admin123,admin
+kasir,kasir123,user
+admin,admin123,admin
+kasir,kasir123,user
+admin,admin123,admin
+kasir,kasir123,user
