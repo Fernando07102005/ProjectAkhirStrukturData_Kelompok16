@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Minimarket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #94a3b8;
+            --border: #e2e8f0;
+            --card-bg: #ffffff;
+            --sidebar-bg: #1e293b;
+            --header-bg: #ffffff;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Layout Utama */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin: 4px 0;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .menu-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .menu-item span {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Header */
+        .top-header {
+            background: var(--header-bg);
+            padding: 0 30px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .user-profile:hover {
+            background: #e2e8f0;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            padding: 30px;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-header {
+            margin-bottom: 30px;
+        }
+
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .dashboard-subtitle {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .stat-icon.sales { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-icon.transactions { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-icon.products { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-icon.stock { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Charts and Tables */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--light);
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .table tr:hover {
+            background: var(--light);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+            border-color: var(--gray);
+        }
+
+        /* Quick Actions */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .action-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary);
+        }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .action-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .action-desc {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .activity-item:hover {
+            background: var(--light);
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 2px;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        /* Form Styles */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 20px;
+                color: var(--dark);
+                cursor: pointer;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 85vh;
+            }
+        }
+
+        /* Alert */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .mb-4 { margin-bottom: 24px; }
+        .mt-4 { margin-top: 24px; }
+        .text-center { text-align: center; }
+        .text-muted { color: var(--gray); }
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+
+        /* Chart Placeholder */
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), var(--primary-dark));
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 40px;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: var(--gray);
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-store"></i>
+                <h2>Minimarket System</h2>
+                <p>Silakan login untuk melanjutkan</p>
+            </div>
+            
+            <div id="loginError" class="alert alert-danger hidden">
+                <i class="fas fa-exclamation-circle"></i>
+                Username atau password salah!
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Masukkan username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Masukkan password" required>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <div class="mt-4">
+                <p class="text-muted text-center" style="font-size: 13px;">
+                    <strong>Akun demo:</strong><br>
+                    Admin: admin / admin123<br>
+                    Kasir: kasir / kasir123
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="mainApp" class="app-container hidden">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-store"></i>
+                <h2>Minimarket</h2>
+            </div>
+            
+            <div class="sidebar-menu" id="sidebarMenu">
+                <!-- Menu akan diisi JavaScript -->
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="header-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="user-profile" id="userProfile">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <div class="user-info">
+                            <span class="user-name" id="userName">Admin</span>
+                            <span class="user-role" id="userRole">Administrator</span>
+                        </div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <div id="dashboardContent">
+                    <!-- Konten akan diisi JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Modal Title</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentUser: null,
+            isAdmin: false,
+            activeMenu: 'dashboard',
+            editIndex: null,
+            data: {
+                barang: [],
+                keranjang: [],
+                restock: [],
+                transaksi: [],
+                kategori: [
+                    { nama: 'Alat Tulis', deskripsi: 'Peralatan tulis menulis' },
+                    { nama: 'Snack', deskripsi: 'Makanan ringan' },
+                    { nama: 'Minuman', deskripsi: 'Minuman kemasan' }
+                ],
+                diskon: [
+                    { kode: 'DISC10', nama: 'Diskon 10%', minPembelian: 100000, persen: 10, status: 'active' },
+                    { kode: 'DISC15', nama: 'Diskon 15%', minPembelian: 200000, persen: 15, status: 'active' }
+                ],
+                users: [
+                    { username: 'admin', password: 'admin123', role: 'admin', name: 'Admin' },
+                    { username: 'kasir', password: 'kasir123', role: 'user', name: 'Kasir' }
+                ]
+            }
+        };
+
+        // Initialize Data
+        function initData() {
+            state.data.barang = [
+                { kode: 'AT001', nama: 'Pensil', kategori: 'Alat Tulis', stok: 50, harga: 3000, minStok: 10 },
+                { kode: 'AT002', nama: 'Buku Tulis', kategori: 'Alat Tulis', stok: 30, harga: 12000, minStok: 5 },
+                { kode: 'AT003', nama: 'Penghapus', kategori: 'Alat Tulis', stok: 20, harga: 2000, minStok: 15 },
+                { kode: 'SN001', nama: 'Chitato', kategori: 'Snack', stok: 50, harga: 12000, minStok: 20 },
+                { kode: 'SN002', nama: 'Taro', kategori: 'Snack', stok: 40, harga: 8000, minStok: 15 },
+                { kode: 'SN003', nama: 'Qtela', kategori: 'Snack', stok: 35, harga: 10000, minStok: 10 },
+                { kode: 'MN001', nama: 'Air Mineral', kategori: 'Minuman', stok: 150, harga: 3000, minStok: 50 },
+                { kode: 'MN002', nama: 'Teh Pucuk', kategori: 'Minuman', stok: 70, harga: 4000, minStok: 20 },
+                { kode: 'MN003', nama: 'Pocari Sweat', kategori: 'Minuman', stok: 45, harga: 9000, minStok: 15 }
+            ];
+
+            state.data.transaksi = [
+                { id: 'TRX001', kode: 'AT001', namaBarang: 'Pensil', jumlah: 5, total: 15000, waktu: '2025-01-01 18:04', kasir: 'Kasir 1' },
+                { id: 'TRX002', kode: 'SN002', namaBarang: 'Taro', jumlah: 4, total: 32000, waktu: '2025-01-01 18:05', kasir: 'Kasir 1' },
+                { id: 'TRX003', kode: 'MN001', namaBarang: 'Air Mineral', jumlah: 2, total: 6000, waktu: '2025-01-01 19:20', kasir: 'Kasir 2' }
+            ];
+
+            // Initialize restock data based on low stock
+            updateRestockData();
+        }
+
+        // Update restock data
+        function updateRestockData() {
+            state.data.restock = state.data.barang
+                .filter(b => b.stok < b.minStok)
+                .map(b => ({
+                    barang: b,
+                    prioritas: b.stok < (b.minStok * 0.3) ? 1 : b.stok < (b.minStok * 0.5) ? 2 : 3,
+                    status: 'pending'
+                }));
+        }
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login Form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                const user = state.data.users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    loginSuccess(user);
+                } else {
+                    document.getElementById('loginError').classList.remove('hidden');
+                }
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Mobile Menu
+            document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+
+            // Modal Close
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('modal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        });
+
+        // Login Success
+        function loginSuccess(user) {
+            state.currentUser = user;
+            state.isAdmin = user.role === 'admin';
+            
+            // Update UI
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Set user info
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = state.isAdmin ? 'Administrator' : 'Kasir';
+            document.getElementById('userAvatar').textContent = user.name.charAt(0);
+            
+            // Initialize data
+            initData();
+            
+            // Load dashboard
+            loadMenu();
+            loadDashboard();
+        }
+
+        // Logout
+        function logout() {
+            state.currentUser = null;
+            state.isAdmin = false;
+            
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            
+            // Reset form
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        // Load Menu
+        function loadMenu() {
+            const menuContainer = document.getElementById('sidebarMenu');
+            menuContainer.innerHTML = '';
+            
+            const menuItems = [
+                { id: 'dashboard', name: 'Dashboard', icon: 'fas fa-tachometer-alt', show: true }
+            ];
+            
+            if (state.isAdmin) {
+                menuItems.push(
+                    { id: 'barang', name: 'Kelola Barang', icon: 'fas fa-box', show: true },
+                    { id: 'restock', name: 'Prioritas Restock', icon: 'fas fa-boxes', show: true },
+                    { id: 'kategori', name: 'Manajemen Kategori', icon: 'fas fa-tags', show: true },
+                    { id: 'diskon', name: 'Sistem Diskon', icon: 'fas fa-percentage', show: true },
+                    { id: 'laporan', name: 'Laporan Toko', icon: 'fas fa-chart-bar', show: true }
+                );
+            } else {
+                menuItems.push(
+                    { id: 'transaksi', name: 'Transaksi', icon: 'fas fa-shopping-cart', show: true }
+                );
+            }
+            
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('a');
+                menuItem.href = '#';
+                menuItem.className = `menu-item ${state.activeMenu === item.id ? 'active' : ''}`;
+                menuItem.innerHTML = `
+                    <i class="${item.icon}"></i>
+                    <span>${item.name}</span>
+                `;
+                
+                menuItem.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    state.activeMenu = item.id;
+                    loadContent(item.id);
+                    loadMenu(); // Reload menu to update active state
+                    
+                    // Close mobile menu
+                    document.getElementById('sidebar').classList.remove('active');
+                });
+                
+                menuContainer.appendChild(menuItem);
+            });
+        }
+
+        // Load Content
+        function loadContent(menuId) {
+            document.getElementById('pageTitle').textContent = getPageTitle(menuId);
+            
+            switch(menuId) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'barang':
+                    loadBarangManagement();
+                    break;
+                case 'transaksi':
+                    if (state.isAdmin) {
+                        showAccessDenied('transaksi');
+                    } else {
+                        loadTransaksiManagement();
+                    }
+                    break;
+                case 'restock':
+                    loadRestockManagement();
+                    break;
+                case 'kategori':
+                    loadKategoriManagement();
+                    break;
+                case 'diskon':
+                    loadDiskonManagement();
+                    break;
+                case 'laporan':
+                    loadLaporan();
+                    break;
+            }
+        }
+
+        // Get Page Title
+        function getPageTitle(menuId) {
+            const titles = {
+                dashboard: 'Dashboard',
+                barang: 'Kelola Barang',
+                transaksi: 'Transaksi',
+                restock: 'Prioritas Restock',
+                kategori: 'Manajemen Kategori',
+                diskon: 'Sistem Diskon',
+                laporan: 'Laporan Toko'
+            };
+            return titles[menuId] || 'Dashboard';
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            const totalPenjualan = state.data.transaksi.reduce((sum, t) => sum + t.total, 0);
+            const totalBarang = state.data.barang.length;
+            const stokRendah = state.data.barang.filter(b => b.stok < b.minStok).length;
+            const totalTransaksi = state.data.transaksi.length;
+            
+            if (state.isAdmin) {
+                // Dashboard Admin
+                document.getElementById('dashboardContent').innerHTML = `
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Dashboard Admin</h1>
+                        <p class="dashboard-subtitle">Ringkasan performa toko dan statistik</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Total Penjualan</div>
+                                <div class="stat-icon sales">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">Rp ${formatNumber(totalPenjualan)}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 12% dari kemarin
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Total Transaksi</div>
+                                <div class="stat-icon transactions">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${totalTransaksi}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 8 transaksi hari ini
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Total Barang</div>
+                                <div class="stat-icon products">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${totalBarang}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 5 barang baru
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Stok Rendah</div>
+                                <div class="stat-icon stock">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${stokRendah}</div>
+                            <div class="stat-change ${stokRendah > 0 ? 'negative' : 'positive'}">
+                                ${stokRendah > 0 ? '<i class="fas fa-exclamation-circle"></i> Perlu restock' : '<i class="fas fa-check-circle"></i> Semua aman'}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-chart-line"></i> Perkembangan Penjualan</h3>
+                            </div>
+                            <div class="chart-placeholder">
+                                <div class="chart-bar" style="height: 40%">
+                                    <div class="chart-bar-label">Sen</div>
+                                </div>
+                                <div class="chart-bar" style="height: 60%">
+                                    <div class="chart-bar-label">Sel</div>
+                                </div>
+                                <div class="chart-bar" style="height: 50%">
+                                    <div class="chart-bar-label">Rab</div>
+                                </div>
+                                <div class="chart-bar" style="height: 70%">
+                                    <div class="chart-bar-label">Kam</div>
+                                </div>
+                                <div class="chart-bar" style="height: 85%">
+                                    <div class="chart-bar-label">Jum</div>
+                                </div>
+                                <div class="chart-bar" style="height: 65%">
+                                    <div class="chart-bar-label">Sab</div>
+                                </div>
+                                <div class="chart-bar" style="height: 95%">
+                                    <div class="chart-bar-label">Min</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-history"></i> Aktivitas Terbaru</h3>
+                            </div>
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="background: #3b82f6;">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Login Berhasil</div>
+                                        <div class="activity-time">Baru saja</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="background: #10b981;">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">${state.data.barang.length} Barang Terdaftar</div>
+                                        <div class="activity-time">Diperbarui</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="background: #8b5cf6;">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">${state.data.transaksi.length} Transaksi</div>
+                                        <div class="activity-time">Total penjualan</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-bolt"></i> Akses Cepat</h3>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <div class="action-card" onclick="loadBarangManagement()">
+                                <div class="action-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="action-title">Kelola Barang</div>
+                                <div class="action-desc">Tambah, edit, hapus barang</div>
+                            </div>
+                            
+                            <div class="action-card" onclick="loadRestockManagement()">
+                                <div class="action-icon">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                                <div class="action-title">Prioritas Restock</div>
+                                <div class="action-desc">Kelola stok barang</div>
+                            </div>
+                            
+                            <div class="action-card" onclick="loadDiskonManagement()">
+                                <div class="action-icon">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div class="action-title">Sistem Diskon</div>
+                                <div class="action-desc">Atur diskon penjualan</div>
+                            </div>
+                            
+                            <div class="action-card" onclick="loadLaporan()">
+                                <div class="action-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="action-title">Laporan Toko</div>
+                                <div class="action-desc">Analisis performa toko</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-table"></i> Transaksi Terbaru</h3>
+                            <button class="btn btn-outline" onclick="loadLaporan()">
+                                <i class="fas fa-eye"></i> Lihat Laporan
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nama Barang</th>
+                                        <th>Jumlah</th>
+                                        <th>Total</th>
+                                        <th>Waktu</th>
+                                        <th>Kasir</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.data.transaksi.slice(0, 5).map(t => `
+                                        <tr>
+                                            <td>${t.id}</td>
+                                            <td>${t.namaBarang}</td>
+                                            <td>${t.jumlah}</td>
+                                            <td>Rp ${formatNumber(t.total)}</td>
+                                            <td>${t.waktu}</td>
+                                            <td>${t.kasir}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Dashboard Kasir
+                const penjualanHariIni = 53000;
+                const transaksiHariIni = 8;
+                
+                document.getElementById('dashboardContent').innerHTML = `
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Dashboard Kasir</h1>
+                        <p class="dashboard-subtitle">Ringkasan transaksi dan akses cepat</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Penjualan Hari Ini</div>
+                                <div class="stat-icon sales">
+                                    <i class="fas fa-cash-register"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">Rp ${formatNumber(penjualanHariIni)}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> Rp 12.000 dari kemarin
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Transaksi Hari Ini</div>
+                                <div class="stat-icon transactions">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${transaksiHariIni}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 3 transaksi dari kemarin
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Rata-rata Transaksi</div>
+                                <div class="stat-icon products">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">Rp ${formatNumber(Math.round(penjualanHariIni / transaksiHariIni))}</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 15% dari kemarin
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Barang di Keranjang</div>
+                                <div class="stat-icon stock">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${state.data.keranjang.length}</div>
+                            <div class="stat-change ${state.data.keranjang.length > 0 ? 'positive' : ''}">
+                                ${state.data.keranjang.length > 0 ? '<i class="fas fa-shopping-cart"></i> Ada barang' : 'Keranjang kosong'}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-bolt"></i> Akses Cepat Transaksi</h3>
+                            </div>
+                            <div class="quick-actions-grid">
+                                <div class="action-card" onclick="showAddToCartModal()">
+                                    <div class="action-icon">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </div>
+                                    <div class="action-title">Tambah Barang</div>
+                                    <div class="action-desc">Tambah ke keranjang</div>
+                                </div>
+                                
+                                <div class="action-card" onclick="loadTransaksiManagement()">
+                                    <div class="action-icon">
+                                        <i class="fas fa-cash-register"></i>
+                                    </div>
+                                    <div class="action-title">Proses Checkout</div>
+                                    <div class="action-desc">Selesaikan transaksi</div>
+                                </div>
+                                
+                                <div class="action-card" onclick="showSearchModal()">
+                                    <div class="action-icon">
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                    <div class="action-title">Cari Barang</div>
+                                    <div class="action-desc">Cari produk cepat</div>
+                                </div>
+                                
+                                <div class="action-card" onclick="showRiwayatModal()">
+                                    <div class="action-icon">
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                    <div class="action-title">Riwayat</div>
+                                    <div class="action-desc">Lihat transaksi</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-history"></i> Transaksi Terakhir</h3>
+                            </div>
+                            <div class="table-container">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Barang</th>
+                                            <th>Jumlah</th>
+                                            <th>Total</th>
+                                            <th>Waktu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${state.data.transaksi.slice(-3).reverse().map(t => `
+                                            <tr>
+                                                <td>${t.namaBarang}</td>
+                                                <td>${t.jumlah}</td>
+                                                <td>Rp ${formatNumber(t.total)}</td>
+                                                <td>${t.waktu.split(' ')[1]}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-star"></i> Barang Populer</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Barang</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.data.barang.slice(0, 5).map(b => `
+                                        <tr>
+                                            <td>
+                                                <div style="font-weight: 600;">${b.nama}</div>
+                                                <div style="font-size: 12px; color: #94a3b8;">${b.kode}</div>
+                                            </td>
+                                            <td>Rp ${formatNumber(b.harga)}</td>
+                                            <td>
+                                                <span class="status-badge ${b.stok < b.minStok ? 'status-warning' : 'status-success'}">
+                                                    ${b.stok} unit
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-primary" onclick="addToCartDirect('${b.kode}')" style="padding: 6px 12px; font-size: 12px;">
+                                                    <i class="fas fa-cart-plus"></i> Tambah
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Add event listeners to action cards
+            document.querySelectorAll('.action-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+        }
+
+        // ============================================
+        // FUNGSI KELOLA BARANG
+        // ============================================
+        function loadBarangManagement() {
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Kelola Barang</h1>
+                    <p class="dashboard-subtitle">Tambah, edit, dan hapus data barang</p>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-list"></i> Daftar Barang</h3>
+                        <button class="btn btn-primary" onclick="showAddBarangModal()">
+                            <i class="fas fa-plus"></i> Tambah Barang
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kategori</th>
+                                    <th>Stok</th>
+                                    <th>Harga</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.data.barang.map((barang, index) => `
+                                    <tr>
+                                        <td>${barang.kode}</td>
+                                        <td>${barang.nama}</td>
+                                        <td>${barang.kategori}</td>
+                                        <td>${barang.stok}</td>
+                                        <td>Rp ${formatNumber(barang.harga)}</td>
+                                        <td>
+                                            <span class="status-badge ${barang.stok < barang.minStok ? 'status-warning' : 'status-success'}">
+                                                ${barang.stok < barang.minStok ? 'Stok Rendah' : 'Aman'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-success" onclick="editBarang(${index})" style="padding: 6px 12px; margin-right: 8px;">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deleteBarang(${index})" style="padding: 6px 12px;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function showAddBarangModal() {
+            state.editIndex = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Barang Baru';
+            
+            const kategoriOptions = state.data.kategori.map(k => 
+                `<option value="${k.nama}">${k.nama}</option>`
+            ).join('');
+            
+            document.getElementById('modalBody').innerHTML = `
+                <form id="barangForm">
+                    <div class="form-group">
+                        <label class="form-label">Kode Barang</label>
+                        <input type="text" id="kodeBarang" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nama Barang</label>
+                        <input type="text" id="namaBarang" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select id="kategoriBarang" class="form-control" required>
+                            <option value="">Pilih Kategori</option>
+                            ${kategoriOptions}
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Stok</label>
+                            <input type="number" id="stokBarang" class="form-control" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Harga</label>
+                            <input type="number" id="hargaBarang" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Minimum Stok</label>
+                        <input type="number" id="minStokBarang" class="form-control" min="0" value="10" required>
+                        <small class="text-muted">Notifikasi akan muncul ketika stok di bawah angka ini</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Barang</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('modal').style.display = 'flex';
+            
+            // Add form submit event
+            document.getElementById('barangForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveBarang();
+            });
+        }
+
+        function editBarang(index) {
+            state.editIndex = index;
+            const barang = state.data.barang[index];
+            
+            document.getElementById('modalTitle').textContent = 'Edit Barang';
+            
+            const kategoriOptions = state.data.kategori.map(k => 
+                `<option value="${k.nama}" ${k.nama === barang.kategori ? 'selected' : ''}>${k.nama}</option>`
+            ).join('');
+            
+            document.getElementById('modalBody').innerHTML = `
+                <form id="barangForm">
+                    <div class="form-group">
+                        <label class="form-label">Kode Barang</label>
+                        <input type="text" id="kodeBarang" class="form-control" value="${barang.kode}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nama Barang</label>
+                        <input type="text" id="namaBarang" class="form-control" value="${barang.nama}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select id="kategoriBarang" class="form-control" required>
+                            <option value="">Pilih Kategori</option>
+                            ${kategoriOptions}
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Stok</label>
+                            <input type="number" id="stokBarang" class="form-control" value="${barang.stok}" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Harga</label>
+                            <input type="number" id="hargaBarang" class="form-control" value="${barang.harga}" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Minimum Stok</label>
+                        <input type="number" id="minStokBarang" class="form-control" value="${barang.minStok || 10}" min="0" required>
+                        <small class="text-muted">Notifikasi akan muncul ketika stok di bawah angka ini</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Update Barang</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('modal').style.display = 'flex';
+            
+            // Add form submit event
+            document.getElementById('barangForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveBarang();
+            });
+        }
+
+        function saveBarang() {
+            const kode = document.getElementById('kodeBarang').value;
+            const nama = document.getElementById('namaBarang').value;
+            const kategori = document.getElementById('kategoriBarang').value;
+            const stok = parseInt(document.getElementById('stokBarang').value);
+            const harga = parseInt(document.getElementById('hargaBarang').value);
+            const minStok = parseInt(document.getElementById('minStokBarang').value);
+            
+            const barang = {
+                kode,
+                nama,
+                kategori,
+                stok,
+                harga,
+                minStok
+            };
+            
+            if (state.editIndex !== null) {
+                // Update existing
+                state.data.barang[state.editIndex] = barang;
+                showAlert('Barang berhasil diupdate!', 'success');
+            } else {
+                // Add new
+                // Check if code already exists
+                if (state.data.barang.some(b => b.kode === kode)) {
+                    showAlert('Kode barang sudah ada!', 'danger');
+                    return;
+                }
+                state.data.barang.push(barang);
+                showAlert('Barang berhasil ditambahkan!', 'success');
+            }
+            
+            // Update restock data
+            updateRestockData();
+            
+            closeModal();
+            loadBarangManagement();
+        }
+
+        function deleteBarang(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+                state.data.barang.splice(index, 1);
+                updateRestockData();
+                loadBarangManagement();
+                showAlert('Barang berhasil dihapus!', 'success');
+            }
+        }
+
+        // ============================================
+        // FUNGSI TRANSAKSI (KASIR)
+        // ============================================
+        function loadTransaksiManagement() {
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Transaksi</h1>
+                    <p class="dashboard-subtitle">Kelola transaksi dan keranjang belanja</p>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('keranjang')">Keranjang Belanja</div>
+                    <div class="tab" onclick="switchTab('riwayat')">Riwayat Transaksi</div>
+                </div>
+                
+                <div id="keranjangTab" class="tab-content active">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-shopping-cart"></i> Keranjang Belanja</h3>
+                            <div>
+                                <button class="btn btn-warning" onclick="clearCart()" style="margin-right: 10px;">
+                                    <i class="fas fa-trash"></i> Kosongkan
+                                </button>
+                                <button class="btn btn-primary" onclick="showAddToCartModal()">
+                                    <i class="fas fa-plus"></i> Tambah Barang
+                                </button>
+                            </div>
+                        </div>
+                        
+                        ${state.data.keranjang.length === 0 ? `
+                            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                                <i class="fas fa-shopping-cart" style="font-size: 48px; margin-bottom: 16px;"></i>
+                                <h3>Keranjang Belanja Kosong</h3>
+                                <p>Tambahkan barang untuk memulai transaksi</p>
+                            </div>
+                        ` : `
+                            <div class="table-container">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Barang</th>
+                                            <th>Harga</th>
+                                            <th>Jumlah</th>
+                                            <th>Subtotal</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${state.data.keranjang.map((item, index) => `
+                                            <tr>
+                                                <td>
+                                                    <div style="font-weight: 600;">${item.barang.nama}</div>
+                                                    <div style="font-size: 12px; color: #94a3b8;">${item.barang.kode}</div>
+                                                </td>
+                                                <td>Rp ${formatNumber(item.barang.harga)}</td>
+                                                <td>
+                                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                                        <button class="btn btn-outline" onclick="updateCartItem(${index}, -1)" style="padding: 4px 8px;">
+                                                            <i class="fas fa-minus"></i>
+                                                        </button>
+                                                        <span>${item.jumlah}</span>
+                                                        <button class="btn btn-outline" onclick="updateCartItem(${index}, 1)" style="padding: 4px 8px;">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td>Rp ${formatNumber(item.barang.harga * item.jumlah)}</td>
+                                                <td>
+                                                    <button class="btn btn-danger" onclick="removeFromCart(${index})" style="padding: 6px 12px;">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div style="padding: 20px; border-top: 1px solid var(--border);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h3 style="margin-bottom: 8px;">Total Belanja: Rp ${formatNumber(calculateCartTotal())}</h3>
+                                        <p style="color: #64748b; font-size: 14px;">Jumlah item: ${state.data.keranjang.reduce((sum, item) => sum + item.jumlah, 0)}</p>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-success" onclick="prosesCheckout()" style="padding: 12px 24px;">
+                                            <i class="fas fa-cash-register"></i> Proses Checkout
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+                
+                <div id="riwayatTab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Transaksi</h3>
+                            <button class="btn btn-outline" onclick="refreshTransactions()">
+                                <i class="fas fa-sync"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tanggal</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Kasir</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.data.transaksi.map(t => `
+                                        <tr>
+                                            <td>${t.id}</td>
+                                            <td>${t.waktu}</td>
+                                            <td>${t.namaBarang} (${t.jumlah}x)</td>
+                                            <td>Rp ${formatNumber(t.total)}</td>
+                                            <td>${t.kasir}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function switchTab(tabName) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activate selected tab
+            const tabElement = Array.from(document.querySelectorAll('.tab')).find(t => t.textContent.includes(tabName === 'keranjang' ? 'Keranjang' : 'Riwayat'));
+            if (tabElement) tabElement.classList.add('active');
+            
+            // Show corresponding content
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        function showAddToCartModal() {
+            document.getElementById('modalTitle').textContent = 'Tambah Barang ke Keranjang';
+            
+            const barangOptions = state.data.barang.map(b => 
+                `<option value="${b.kode}">${b.kode} - ${b.nama} (Stok: ${b.stok})</option>`
+            ).join('');
+            
+            document.getElementById('modalBody').innerHTML = `
+                <form id="cartForm">
+                    <div class="form-group">
+                        <label class="form-label">Pilih Barang</label>
+                        <select id="barangSelect" class="form-control" required>
+                            <option value="">Pilih Barang</option>
+                            ${barangOptions}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Jumlah</label>
+                        <input type="number" id="jumlahBarang" class="form-control" min="1" value="1" required>
+                    </div>
+                    
+                    <div id="barangInfo" style="display: none; padding: 16px; background: #f8fafc; border-radius: 8px; margin-top: 16px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Harga Satuan:</span>
+                            <span id="hargaSatuan">Rp 0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">Rp 0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Tambahkan ke Keranjang</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('modal').style.display = 'flex';
+            
+            // Add event listeners
+            const barangSelect = document.getElementById('barangSelect');
+            const jumlahInput = document.getElementById('jumlahBarang');
+            
+            barangSelect.addEventListener('change', updateBarangInfo);
+            jumlahInput.addEventListener('input', updateBarangInfo);
+            
+            document.getElementById('cartForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addToCart();
+            });
+        }
+
+        function updateBarangInfo() {
+            const kode = document.getElementById('barangSelect').value;
+            const jumlah = parseInt(document.getElementById('jumlahBarang').value);
+            
+            if (kode && jumlah > 0) {
+                const barang = state.data.barang.find(b => b.kode === kode);
+                if (barang) {
+                    const hargaSatuan = barang.harga;
+                    const subtotal = hargaSatuan * jumlah;
+                    
+                    document.getElementById('hargaSatuan').textContent = `Rp ${formatNumber(hargaSatuan)}`;
+                    document.getElementById('subtotal').textContent = `Rp ${formatNumber(subtotal)}`;
+                    document.getElementById('barangInfo').style.display = 'block';
+                }
+            }
+        }
+
+        function addToCart() {
+            const kode = document.getElementById('barangSelect').value;
+            const jumlah = parseInt(document.getElementById('jumlahBarang').value);
+            
+            if (!kode || jumlah < 1) {
+                showAlert('Harap pilih barang dan masukkan jumlah yang valid', 'warning');
+                return;
+            }
+            
+            const barang = state.data.barang.find(b => b.kode === kode);
+            if (!barang) {
+                showAlert('Barang tidak ditemukan', 'danger');
+                return;
+            }
+            
+            if (jumlah > barang.stok) {
+                showAlert(`Stok tidak cukup! Stok tersedia: ${barang.stok}`, 'danger');
+                return;
+            }
+            
+            // Check if item already in cart
+            const existingIndex = state.data.keranjang.findIndex(item => item.barang.kode === kode);
+            
+            if (existingIndex !== -1) {
+                state.data.keranjang[existingIndex].jumlah += jumlah;
+            } else {
+                state.data.keranjang.push({
+                    barang: { ...barang },
+                    jumlah: jumlah
+                });
+            }
+            
+            closeModal();
+            showAlert(`${barang.nama} berhasil ditambahkan ke keranjang!`, 'success');
+            loadTransaksiManagement();
+        }
+
+        function addToCartDirect(kode) {
+            if (state.isAdmin) return;
+            
+            const barang = state.data.barang.find(b => b.kode === kode);
+            if (!barang) return;
+            
+            // Check if item already in cart
+            const existingIndex = state.data.keranjang.findIndex(item => item.barang.kode === kode);
+            
+            if (existingIndex !== -1) {
+                state.data.keranjang[existingIndex].jumlah += 1;
+            } else {
+                state.data.keranjang.push({
+                    barang: { ...barang },
+                    jumlah: 1
+                });
+            }
+            
+            showAlert(`${barang.nama} ditambahkan ke keranjang!`, 'success');
+            loadDashboard();
+        }
+
+        function updateCartItem(index, change) {
+            const item = state.data.keranjang[index];
+            const newJumlah = item.jumlah + change;
+            
+            if (newJumlah < 1) {
+                removeFromCart(index);
+                return;
+            }
+            
+            if (newJumlah > item.barang.stok) {
+                showAlert(`Stok tidak cukup! Stok tersedia: ${item.barang.stok}`, 'danger');
+                return;
+            }
+            
+            item.jumlah = newJumlah;
+            loadTransaksiManagement();
+        }
+
+        function removeFromCart(index) {
+            state.data.keranjang.splice(index, 1);
+            loadTransaksiManagement();
+            showAlert('Barang dihapus dari keranjang', 'info');
+        }
+
+        function clearCart() {
+            if (state.data.keranjang.length === 0) return;
+            
+            if (confirm('Kosongkan keranjang belanja?')) {
+                state.data.keranjang = [];
+                loadTransaksiManagement();
+                showAlert('Keranjang berhasil dikosongkan', 'success');
+            }
+        }
+
+        function calculateCartTotal() {
+            return state.data.keranjang.reduce((total, item) => total + (item.barang.harga * item.jumlah), 0);
+        }
+
+        function prosesCheckout() {
+            if (state.data.keranjang.length === 0) {
+                showAlert('Keranjang belanja kosong', 'warning');
+                return;
+            }
+            
+            // Calculate total
+            const total = calculateCartTotal();
+            
+            // Find applicable discount
+            let diskon = null;
+            for (const d of state.data.diskon.sort((a, b) => b.minPembelian - a.minPembelian)) {
+                if (total >= d.minPembelian && d.status === 'active') {
+                    diskon = d;
+                    break;
+                }
+            }
+            
+            let diskonAmount = 0;
+            if (diskon) {
+                diskonAmount = total * (diskon.persen / 100);
+            }
+            
+            const totalBayar = total - diskonAmount;
+            
+            // Create transaction record
+            const now = new Date();
+            const trxId = 'TRX' + Date.now().toString().slice(-6);
+            const waktu = now.toISOString().slice(0, 19).replace('T', ' ');
+            
+            // Add each item as separate transaction (or combine)
+            state.data.keranjang.forEach(item => {
+                const newTransaksi = {
+                    id: trxId,
+                    kode: item.barang.kode,
+                    namaBarang: item.barang.nama,
+                    jumlah: item.jumlah,
+                    total: item.barang.harga * item.jumlah,
+                    waktu: waktu,
+                    kasir: state.currentUser.name
+                };
+                state.data.transaksi.push(newTransaksi);
+                
+                // Update stock
+                const barangIndex = state.data.barang.findIndex(b => b.kode === item.barang.kode);
+                if (barangIndex !== -1) {
+                    state.data.barang[barangIndex].stok -= item.jumlah;
+                }
+            });
+            
+            // Add discount transaction if any
+            if (diskonAmount > 0) {
+                state.data.transaksi.push({
+                    id: trxId + '-DISC',
+                    kode: 'DISKON',
+                    namaBarang: `Diskon ${diskon.nama}`,
+                    jumlah: 1,
+                    total: -diskonAmount,
+                    waktu: waktu,
+                    kasir: state.currentUser.name
+                });
+            }
+            
+            // Clear cart and update restock
+            state.data.keranjang = [];
+            updateRestockData();
+            
+            // Show success message
+            let message = `Checkout berhasil!<br>`;
+            message += `Total: Rp ${formatNumber(total)}<br>`;
+            if (diskon) {
+                message += `Diskon: ${diskon.nama} (${diskon.persen}%)<br>`;
+                message += `Potongan: Rp ${formatNumber(diskonAmount)}<br>`;
+            }
+            message += `Total Bayar: Rp ${formatNumber(totalBayar)}`;
+            
+            showAlert(message, 'success');
+            loadTransaksiManagement();
+        }
+
+        function refreshTransactions() {
+            loadTransaksiManagement();
+            showAlert('Riwayat transaksi diperbarui', 'info');
+        }
+
+        // ============================================
+        // FUNGSI PRIORITAS RESTOCK
+        // ============================================
+        function loadRestockManagement() {
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Prioritas Restock</h1>
+                    <p class="dashboard-subtitle">Kelola barang yang perlu restock</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Barang Perlu Restock</h3>
+                        <button class="btn btn-primary" onclick="showRestockModal()">
+                            <i class="fas fa-plus"></i> Tambah Restock
+                        </button>
+                    </div>
+                    
+                    ${state.data.restock.length === 0 ? `
+                        <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                            <i class="fas fa-check-circle" style="font-size: 48px; margin-bottom: 16px; color: #10b981;"></i>
+                            <h3>Semua Stok Aman</h3>
+                            <p>Tidak ada barang yang perlu restock saat ini</p>
+                        </div>
+                    ` : `
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Nama Barang</th>
+                                        <th>Stok Saat Ini</th>
+                                        <th>Minimum Stok</th>
+                                        <th>Prioritas</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.data.restock.map((item, index) => `
+                                        <tr>
+                                            <td>${item.barang.kode}</td>
+                                            <td>${item.barang.nama}</td>
+                                            <td>${item.barang.stok}</td>
+                                            <td>${item.barang.minStok}</td>
+                                            <td>
+                                                <span class="status-badge ${item.prioritas === 1 ? 'status-danger' : item.prioritas === 2 ? 'status-warning' : 'status-success'}">
+                                                    ${item.prioritas === 1 ? 'Tinggi' : item.prioritas === 2 ? 'Sedang' : 'Rendah'}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-success" onclick="prosesRestock(${index})" style="padding: 6px 12px;">
+                                                    <i class="fas fa-check"></i> Restock
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `}
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-line"></i> Statistik Stok</h3>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Total Barang</div>
+                                <div class="stat-icon products">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${state.data.barang.length}</div>
+                            <div class="stat-change">
+                                Semua kategori
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-title">Butuh Restock</div>
+                                <div class="stat-icon stock">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${state.data.restock.length}</div>
+                            <div class="stat-change ${state.data.restock.length > 0 ? 'negative' : 'positive'}">
+                                ${state.data.restock.length > 0 ? 'Perlu perhatian' : 'Semua aman'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function showRestockModal() {
+            const barangOptions = state.data.barang
+                .filter(b => b.stok < b.minStok)
+                .map(b => `<option value="${b.kode}">${b.kode} - ${b.nama} (Stok: ${b.stok}/${b.minStok})</option>`)
+                .join('');
+            
+            document.getElementById('modalTitle').textContent = 'Tambah Prioritas Restock';
+            
+            document.getElementById('modalBody').innerHTML = `
+                <form id="restockForm">
+                    <div class="form-group">
+                        <label class="form-label">Pilih Barang</label>
+                        <select id="barangRestock" class="form-control" required>
+                            <option value="">Pilih Barang</option>
+                            ${barangOptions}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Jumlah Restock</label>
+                        <input type="number" id="jumlahRestock" class="form-control" min="1" value="10" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Prioritas</label>
+                        <select id="prioritasRestock" class="form-control" required>
+                            <option value="1">Tinggi (Stok kurang dari 30%)</option>
+                            <option value="2">Sedang (Stok 30-50%)</option>
+                            <option value="3">Rendah (Stok 50-70%)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Restock</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('modal').style.display = 'flex';
+            
+            document.getElementById('restockForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveRestock();
+            });
+        }
+
+        function saveRestock() {
+            const kode = document.getElementById('barangRestock').value;
+            const jumlah = parseInt(document.getElementById('jumlahRestock').value);
+            const prioritas = parseInt(document.getElementById('prioritasRestock').value);
+            
+            const barang = state.data.barang.find(b => b.kode === kode);
+            if (!barang) {
+                showAlert('Barang tidak ditemukan', 'danger');
+                return;
+            }
+            
+            // Check if already in restock list
+            const existingIndex = state.data.restock.findIndex(r => r.barang.kode === kode);
+            
+            if (existingIndex !== -1) {
+                state.data.restock[existingIndex].prioritas = prioritas;
+                showAlert('Prioritas restock diperbarui', 'success');
+            } else {
+                state.data.restock.push({
+                    barang: barang,
+                    prioritas: prioritas,
+                    jumlah: jumlah,
+                    status: 'pending'
+                });
+                showAlert('Barang ditambahkan ke daftar restock', 'success');
+            }
+            
+            closeModal();
+            loadRestockManagement();
+        }
+
+        function prosesRestock(index) {
+            const item = state.data.restock[index];
+            const jumlah = item.jumlah || 10; // Default 10 if not specified
+            
+            // Update stock
+            const barangIndex = state.data.barang.findIndex(b => b.kode === item.barang.kode);
+            if (barangIndex !== -1) {
+                state.data.barang[barangIndex].stok += jumlah;
+            }
+            
+            // Remove from restock list if stock is now sufficient
+            if (state.data.barang[barangIndex].stok >= state.data.barang[barangIndex].minStok) {
+                state.data.restock.splice(index, 1);
+            } else {
+                // Update priority based on new stock level
+                const percentage = (state.data.barang[barangIndex].stok / state.data.barang[barangIndex].minStok) * 100;
+                state.data.restock[index].prioritas = percentage < 30 ? 1 : percentage < 50 ? 2 : 3;
+            }
+            
+            showAlert(`${item.barang.nama} berhasil direstock sebanyak ${jumlah} unit`, 'success');
+            loadRestockManagement();
+        }
+
+        // ============================================
+        // FUNGSI LAINNYA
+        // ============================================
+        function loadKategoriManagement() {
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Manajemen Kategori</h1>
+                    <p class="dashboard-subtitle">Kelola kategori barang</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-tags"></i> Daftar Kategori</h3>
+                        <button class="btn btn-primary" onclick="showAddKategoriModal()">
+                            <i class="fas fa-plus"></i> Tambah Kategori
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Kategori</th>
+                                    <th>Deskripsi</th>
+                                    <th>Jumlah Barang</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.data.kategori.map((kategori, index) => {
+                                    const jumlahBarang = state.data.barang.filter(b => b.kategori === kategori.nama).length;
+                                    return `
+                                        <tr>
+                                            <td>${kategori.nama}</td>
+                                            <td>${kategori.deskripsi}</td>
+                                            <td>${jumlahBarang} barang</td>
+                                            <td>
+                                                <button class="btn btn-danger" onclick="deleteKategori(${index})" style="padding: 6px 12px;">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function loadDiskonManagement() {
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Sistem Diskon</h1>
+                    <p class="dashboard-subtitle">Kelola diskon penjualan</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-percentage"></i> Daftar Diskon</h3>
+                        <button class="btn btn-primary" onclick="showAddDiskonModal()">
+                            <i class="fas fa-plus"></i> Tambah Diskon
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Nama Diskon</th>
+                                    <th>Min. Pembelian</th>
+                                    <th>Diskon</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.data.diskon.map((diskon, index) => `
+                                    <tr>
+                                        <td>${diskon.kode}</td>
+                                        <td>${diskon.nama}</td>
+                                        <td>Rp ${formatNumber(diskon.minPembelian)}</td>
+                                        <td>${diskon.persen}%</td>
+                                        <td>
+                                            <span class="status-badge ${diskon.status === 'active' ? 'status-success' : 'status-warning'}">
+                                                ${diskon.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-danger" onclick="deleteDiskon(${index})" style="padding: 6px 12px;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function loadLaporan() {
+            const totalPenjualan = state.data.transaksi.reduce((sum, t) => sum + t.total, 0);
+            const avgTransaction = totalPenjualan / Math.max(state.data.transaksi.length, 1);
+            
+            const html = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Laporan Toko</h1>
+                    <p class="dashboard-subtitle">Analisis dan statistik penjualan</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Penjualan</div>
+                            <div class="stat-icon sales">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">Rp ${formatNumber(totalPenjualan)}</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> Semua waktu
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Transaksi</div>
+                            <div class="stat-icon transactions">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">${state.data.transaksi.length}</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-chart-bar"></i> Riwayat
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Rata-rata Transaksi</div>
+                            <div class="stat-icon products">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">Rp ${formatNumber(Math.round(avgTransaction))}</div>
+                        <div class="stat-change">
+                            Per transaksi
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-pie"></i> Statistik Kategori</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kategori</th>
+                                    <th>Jumlah Barang</th>
+                                    <th>Total Stok</th>
+                                    <th>Nilai Inventaris</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.data.kategori.map(kategori => {
+                                    const barangKategori = state.data.barang.filter(b => b.kategori === kategori.nama);
+                                    const totalStok = barangKategori.reduce((sum, b) => sum + b.stok, 0);
+                                    const nilaiInventaris = barangKategori.reduce((sum, b) => sum + (b.stok * b.harga), 0);
+                                    
+                                    return `
+                                        <tr>
+                                            <td>${kategori.nama}</td>
+                                            <td>${barangKategori.length}</td>
+                                            <td>${totalStok}</td>
+                                            <td>Rp ${formatNumber(nilaiInventaris)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function showSearchModal() {
+            showAlert('Fitur pencarian akan dikembangkan', 'info');
+        }
+
+        function showRiwayatModal() {
+            showAlert('Fitur riwayat detail akan dikembangkan', 'info');
+        }
+
+        function showAddKategoriModal() {
+            showAlert('Fitur tambah kategori akan dikembangkan', 'info');
+        }
+
+        function deleteKategori(index) {
+            if (confirm('Hapus kategori ini?')) {
+                state.data.kategori.splice(index, 1);
+                loadKategoriManagement();
+                showAlert('Kategori berhasil dihapus', 'success');
+            }
+        }
+
+        function showAddDiskonModal() {
+            showAlert('Fitur tambah diskon akan dikembangkan', 'info');
+        }
+
+        function deleteDiskon(index) {
+            if (confirm('Hapus diskon ini?')) {
+                state.data.diskon.splice(index, 1);
+                loadDiskonManagement();
+                showAlert('Diskon berhasil dihapus', 'success');
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.querySelector('.content-wrapper').insertBefore(alertDiv, document.querySelector('#dashboardContent'));
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function showAccessDenied(feature) {
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Akses Ditolak</h1>
+                    <p class="dashboard-subtitle">Anda tidak memiliki izin untuk mengakses fitur ini</p>
+                </div>
+                
+                <div class="card" style="text-align: center; padding: 60px 40px;">
+                    <div style="font-size: 64px; color: #94a3b8; margin-bottom: 20px;">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: #334155;">Fitur "${feature}" Tidak Tersedia</h3>
+                    <p style="color: #64748b; margin-bottom: 30px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                        Fitur ini hanya dapat diakses oleh peran tertentu. 
+                        ${state.isAdmin ? 'Sebagai Admin, Anda dapat mengakses fitur manajemen.' : 'Silakan hubungi administrator untuk akses.'}
+                    </p>
+                    <button class="btn btn-primary" onclick="loadDashboard()">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
